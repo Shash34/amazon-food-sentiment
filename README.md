@@ -79,3 +79,7 @@ Open the Local URL printed in the terminal, usually `http://localhost:8501`. Kee
 The app uses six trained models, two fitted vectorizers, and the exported evaluation results. Run the export script again whenever the models are retrained.
 
 Ratings of 4–5 stars are labeled positive, ratings of 1–2 stars are labeled negative, and 3-star reviews are excluded. Displayed probabilities are model estimates for an individual review; test-set performance is reported separately.
+
+## Live application
+
+https://amazon-food-sentiment-4cpkedpriqr3l29xjpcvvi.streamlit.app/
