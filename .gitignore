@@ -6,3 +6,11 @@ models/*
 # Generated data-engineering outputs (keep only the chart)
 notebooks/outputs/*
 !notebooks/outputs/word_frequency.png
+
+# Files required for Streamlit deployment
+!models/*.joblib
+!notebooks/outputs/*_vectorizer.joblib
+!notebooks/outputs/app_metrics.json
+
+# Python cache files
+__pycache__/

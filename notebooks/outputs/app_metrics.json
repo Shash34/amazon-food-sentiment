@@ -1,0 +1,252 @@
+{
+    "summary": [
+        {
+            "Model": "Naive Bayes",
+            "Features": "TF-IDF",
+            "Accuracy": 0.8720502273219312,
+            "Macro precision": 0.8916712755519727,
+            "Macro recall": 0.5904325641460362,
+            "Macro F1": 0.617931713822165,
+            "Negative recall": 0.18406205923836388,
+            "Negative F1": 0.30633802816901406
+        },
+        {
+            "Model": "Logistic regression",
+            "Features": "TF-IDF",
+            "Accuracy": 0.9153496427798224,
+            "Macro precision": 0.8996058126966808,
+            "Macro recall": 0.7531265894473322,
+            "Macro F1": 0.8024275423398307,
+            "Negative recall": 0.5190409026798307,
+            "Negative F1": 0.6530612244897959
+        },
+        {
+            "Model": "Neural network",
+            "Features": "TF-IDF",
+            "Accuracy": 0.9153496427798224,
+            "Macro precision": 0.8347585031508737,
+            "Macro recall": 0.844346527474668,
+            "Macro F1": 0.8394381849160553,
+            "Negative recall": 0.7418899858956276,
+            "Negative F1": 0.729036729036729
+        },
+        {
+            "Model": "Naive Bayes",
+            "Features": "Bag of words",
+            "Accuracy": 0.9037670491448365,
+            "Macro precision": 0.8148070586808069,
+            "Macro recall": 0.8149887814327301,
+            "Macro F1": 0.814897875472558,
+            "Negative recall": 0.68688293370945,
+            "Negative F1": 0.686640817765245
+        },
+        {
+            "Model": "Logistic regression",
+            "Features": "Bag of words",
+            "Accuracy": 0.9210868153279931,
+            "Macro precision": 0.8672450914160816,
+            "Macro recall": 0.8119401087227066,
+            "Macro F1": 0.8360566854929381,
+            "Negative recall": 0.6544428772919605,
+            "Negative F1": 0.7179883945841392
+        },
+        {
+            "Model": "Neural network",
+            "Features": "Bag of words",
+            "Accuracy": 0.9189218445550985,
+            "Macro precision": 0.8498939651801904,
+            "Macro recall": 0.8300022725715048,
+            "Macro F1": 0.8394738467929497,
+            "Negative recall": 0.7016925246826516,
+            "Negative F1": 0.7265425337714494
+        }
+    ],
+    "details": {
+        "Naive Bayes / TF-IDF": {
+            "matrix": [
+                [
+                    261,
+                    1157
+                ],
+                [
+                    25,
+                    7795
+                ]
+            ],
+            "classes": [
+                {
+                    "Class": "Negative",
+                    "Precision": 0.9125874125874126,
+                    "Recall": 0.18406205923836388,
+                    "F1": 0.30633802816901406,
+                    "Reviews": 1418
+                },
+                {
+                    "Class": "Positive",
+                    "Precision": 0.8707551385165326,
+                    "Recall": 0.9968030690537084,
+                    "F1": 0.929525399475316,
+                    "Reviews": 7820
+                }
+            ]
+        },
+        "Logistic regression / TF-IDF": {
+            "matrix": [
+                [
+                    736,
+                    682
+                ],
+                [
+                    100,
+                    7720
+                ]
+            ],
+            "classes": [
+                {
+                    "Class": "Negative",
+                    "Precision": 0.8803827751196173,
+                    "Recall": 0.5190409026798307,
+                    "F1": 0.6530612244897959,
+                    "Reviews": 1418
+                },
+                {
+                    "Class": "Positive",
+                    "Precision": 0.9188288502737444,
+                    "Recall": 0.9872122762148338,
+                    "F1": 0.9517938601898656,
+                    "Reviews": 7820
+                }
+            ]
+        },
+        "Neural network / TF-IDF": {
+            "matrix": [
+                [
+                    1052,
+                    366
+                ],
+                [
+                    416,
+                    7404
+                ]
+            ],
+            "classes": [
+                {
+                    "Class": "Negative",
+                    "Precision": 0.7166212534059946,
+                    "Recall": 0.7418899858956276,
+                    "F1": 0.729036729036729,
+                    "Reviews": 1418
+                },
+                {
+                    "Class": "Positive",
+                    "Precision": 0.9528957528957529,
+                    "Recall": 0.9468030690537085,
+                    "F1": 0.9498396407953816,
+                    "Reviews": 7820
+                }
+            ]
+        },
+        "Naive Bayes / Bag of words": {
+            "matrix": [
+                [
+                    974,
+                    444
+                ],
+                [
+                    445,
+                    7375
+                ]
+            ],
+            "classes": [
+                {
+                    "Class": "Negative",
+                    "Precision": 0.6863988724453841,
+                    "Recall": 0.68688293370945,
+                    "F1": 0.686640817765245,
+                    "Reviews": 1418
+                },
+                {
+                    "Class": "Positive",
+                    "Precision": 0.9432152449162297,
+                    "Recall": 0.9430946291560103,
+                    "F1": 0.9431549331798709,
+                    "Reviews": 7820
+                }
+            ]
+        },
+        "Logistic regression / Bag of words": {
+            "matrix": [
+                [
+                    928,
+                    490
+                ],
+                [
+                    239,
+                    7581
+                ]
+            ],
+            "classes": [
+                {
+                    "Class": "Negative",
+                    "Precision": 0.7952013710368466,
+                    "Recall": 0.6544428772919605,
+                    "F1": 0.7179883945841392,
+                    "Reviews": 1418
+                },
+                {
+                    "Class": "Positive",
+                    "Precision": 0.9392888117953165,
+                    "Recall": 0.9694373401534527,
+                    "F1": 0.9541249764017369,
+                    "Reviews": 7820
+                }
+            ]
+        },
+        "Neural network / Bag of words": {
+            "matrix": [
+                [
+                    995,
+                    423
+                ],
+                [
+                    326,
+                    7494
+                ]
+            ],
+            "classes": [
+                {
+                    "Class": "Negative",
+                    "Precision": 0.753217259651779,
+                    "Recall": 0.7016925246826516,
+                    "F1": 0.7265425337714494,
+                    "Reviews": 1418
+                },
+                {
+                    "Class": "Positive",
+                    "Precision": 0.9465706707086018,
+                    "Recall": 0.958312020460358,
+                    "F1": 0.9524051598144501,
+                    "Reviews": 7820
+                }
+            ]
+        }
+    },
+    "dataset": [
+        {
+            "Split": "Train",
+            "Negative": 5674,
+            "Positive": 31275,
+            "Negative share": "15.4%"
+        },
+        {
+            "Split": "Test",
+            "Negative": 1418,
+            "Positive": 7820,
+            "Negative share": "15.3%"
+        }
+    ],
+    "train_count": 36949,
+    "test_count": 9238,
+    "majority": 1,
+    "baseline": 0.8465035722017753
+}

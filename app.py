@@ -1,17 +1,11 @@
 import html
+import json
 import re
 from pathlib import Path
 
 import joblib
 import pandas as pd
 import streamlit as st
-from scipy.sparse import load_npz
-from sklearn.metrics import (
-    accuracy_score,
-    confusion_matrix,
-    f1_score,
-    precision_recall_fscore_support,
-)
 
 
 ROOT = Path(__file__).resolve().parent
@@ -26,6 +20,10 @@ MODELS = {
     "Logistic regression": {
         "bow": "lr_bow_model.joblib",
         "tfidf": "lr_tfidf_model.joblib",
+    },
+    "Neural network": {
+        "bow": "nn_bow_model.joblib",
+        "tfidf": "nn_tfidf_model.joblib",
     },
 }
 EXAMPLES = {
@@ -86,89 +84,9 @@ def load_assets(versions):
 
 
 @st.cache_data(show_spinner=False)
-def load_labels(versions):
-    labels = {}
-
-    for split in ("train", "test"):
-        values = pd.read_csv(
-            OUTPUTS / f"{split}.csv",
-            usecols=["Sentiment"],
-        )["Sentiment"]
-
-        if values.empty or not values.isin([0, 1]).all():
-            raise ValueError(
-                f"{split}.csv must contain binary sentiment labels."
-            )
-
-        labels[split] = values.astype(int)
-
-    return labels
-
-
-@st.cache_data(show_spinner=False)
-def evaluate_models(asset_versions, data_versions):
-    _, models = load_assets(asset_versions)
-    labels = load_labels(data_versions)
-    actual = labels["test"]
-    rows, details = [], {}
-
-    for representation, feature in FEATURES.items():
-        matrix = load_npz(OUTPUTS / f"X_test_{feature}.npz")
-
-        if matrix.shape[0] != len(actual):
-            raise ValueError(
-                f"X_test_{feature}.npz does not match test.csv."
-            )
-
-        for name in MODELS:
-            model = models[name, feature]
-
-            if matrix.shape[1] != model.n_features_in_:
-                raise ValueError(
-                    f"Test features do not match {name} ({representation})."
-                )
-
-            predicted = model.predict(matrix)
-            precision, recall, f1, support = precision_recall_fscore_support(
-                actual,
-                predicted,
-                labels=[0, 1],
-                zero_division=0,
-            )
-
-            key = f"{name} / {representation}"
-
-            rows.append({
-                "Model": name,
-                "Features": representation,
-                "Accuracy": accuracy_score(actual, predicted),
-                "Macro F1": f1_score(
-                    actual,
-                    predicted,
-                    labels=[0, 1],
-                    average="macro",
-                    zero_division=0,
-                ),
-                "Negative recall": recall[0],
-                "Negative F1": f1[0],
-            })
-
-            details[key] = {
-                "matrix": pd.DataFrame(
-                    confusion_matrix(actual, predicted, labels=[0, 1]),
-                    index=["Actual negative", "Actual positive"],
-                    columns=["Predicted negative", "Predicted positive"],
-                ),
-                "classes": pd.DataFrame({
-                    "Class": ["Negative", "Positive"],
-                    "Precision": precision,
-                    "Recall": recall,
-                    "F1": f1,
-                    "Reviews": support,
-                }),
-            }
-
-    return pd.DataFrame(rows), details
+def load_report(versions):
+    with (OUTPUTS / "app_metrics.json").open(encoding="utf-8") as file:
+        return json.load(file)
 
 
 def use_example():
@@ -207,8 +125,8 @@ st.markdown(
 st.caption("THE OHIO STATE UNIVERSITY  /  CSE 3521  /  GROUP ALPHA")
 st.title("Food Review Sentiment")
 st.write(
-    "Compare how Naive Bayes and logistic regression interpret "
-    "the same food review."
+    "Compare how Naive Bayes, logistic regression, and a neural network "
+    "interpret the same food review."
 )
 
 asset_paths = [
@@ -230,14 +148,7 @@ missing = [
 if missing:
     st.error("The following model or vectorizer files are missing:")
     st.code("\n".join(missing), language="text")
-    st.write(
-        "If the missing files are the logistic-regression models, "
-        "run this from the project folder:"
-    )
-    st.code(
-        "cd notebooks\npython train_logistic_regression.py\ncd ..",
-        language="bash",
-    )
+    st.write("Generate the missing files using the README instructions.")
     st.stop()
 
 try:
@@ -336,7 +247,7 @@ with review_tab:
             f"Last submitted review / {analysis['representation']}"
         )
 
-        for column, result in zip(st.columns(2), analysis["results"]):
+        for column, result in zip(st.columns(len(analysis["results"])), analysis["results"]):
             with column:
                 with st.container(border=True):
                     st.markdown(f"**{result['name']}**")
@@ -360,30 +271,18 @@ with review_tab:
 with performance_tab:
     st.subheader("Performance on the saved test split")
     st.write(
-        "All four configurations are evaluated on the same held-out reviews."
+        "All six configurations were evaluated on the same held-out reviews."
     )
 
     try:
-        evaluation_paths = [
-            OUTPUTS / name
-            for name in (
-                "train.csv",
-                "test.csv",
-                "X_test_bow.npz",
-                "X_test_tfidf.npz",
-            )
-        ]
-        data_stamp = file_versions(evaluation_paths)
-
-        with st.spinner("Evaluating saved models..."):
-            summary, details = evaluate_models(asset_stamp, data_stamp)
-            labels = load_labels(data_stamp)
-
-        majority = int(labels["train"].mode().iloc[0])
-        baseline = float((labels["test"] == majority).mean())
+        report = load_report(file_versions([OUTPUTS / "app_metrics.json"]))
+        summary = pd.DataFrame(report["summary"])
+        details = report["details"]
+        majority = report["majority"]
+        baseline = report["baseline"]
 
         st.caption(
-            f"{len(labels['test']):,} test reviews. "
+            f"{report['test_count']:,} test reviews. "
             f"Always predicting {LABELS[majority].lower()} "
             f"scores {baseline:.1%} accuracy; this baseline uses "
             "the training set's majority label."
@@ -391,6 +290,8 @@ with performance_tab:
 
         numeric_columns = [
             "Accuracy",
+            "Macro precision",
+            "Macro recall",
             "Macro F1",
             "Negative recall",
             "Negative F1",
@@ -418,11 +319,15 @@ with performance_tab:
         )
 
         st.markdown("#### Confusion matrix")
-        st.table(details[selected]["matrix"])
+        st.table(pd.DataFrame(
+            details[selected]["matrix"],
+            index=["Actual negative", "Actual positive"],
+            columns=["Predicted negative", "Predicted positive"],
+        ))
 
         st.markdown("#### Results by class")
         st.dataframe(
-            details[selected]["classes"],
+            pd.DataFrame(details[selected]["classes"]),
             hide_index=True,
             width="stretch",
             column_config={
@@ -442,13 +347,9 @@ with dataset_tab:
     st.subheader("Dataset and preprocessing")
 
     try:
-        label_paths = [
-            OUTPUTS / "train.csv",
-            OUTPUTS / "test.csv",
-        ]
-        labels = load_labels(file_versions(label_paths))
-        train_count = len(labels["train"])
-        test_count = len(labels["test"])
+        report = load_report(file_versions([OUTPUTS / "app_metrics.json"]))
+        train_count = report["train_count"]
+        test_count = report["test_count"]
 
         total_column, train_column, test_column = st.columns(3)
         total_column.metric(
@@ -456,17 +357,8 @@ with dataset_tab:
         )
         train_column.metric("Training reviews", f"{train_count:,}")
         test_column.metric("Test reviews", f"{test_count:,}")
-        rows = []
-        for split, values in labels.items():
-            rows.append({
-                "Split": split.title(),
-                "Negative": int((values == 0).sum()),
-                "Positive": int((values == 1).sum()),
-                "Negative share": f"{(values == 0).mean():.1%}",
-            })
-
         st.dataframe(
-            pd.DataFrame(rows),
+            pd.DataFrame(report["dataset"]),
             hide_index=True,
             width="stretch",
         )
